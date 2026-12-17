@@ -1,0 +1,6 @@
+node_modules
+.env
+.vercel
+trash
+*.env
+src/services/db/data/
