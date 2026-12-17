@@ -8,8 +8,8 @@ import {
 import { authMiddleware } from "../config/middleware.js";
 import { sendSMS } from "../services/alerts/sms.js";
 import {
-  getActiveTopup,
   updateTopup,
+  getActiveTopup,
 } from "../services/db/repository/topup.js";
 
 const router = express.Router();
@@ -17,7 +17,7 @@ router
   .route("/topup")
   .get(authMiddleware, async (_req, res) => {
     try {
-      const activeTopup = getActiveTopup();
+      const activeTopup = await getActiveTopup();
       if (!activeTopup) {
         return res
           .status(httpStatus.NOT_FOUND)
@@ -32,11 +32,13 @@ router
     }
   })
   .put(authMiddleware, async (req, res) => {
-    const results = req.query;
+    const results = req.body;
 
     if (
       results === undefined ||
       results === null ||
+      results.id === undefined ||
+      results.id === null ||
       results.status === undefined ||
       results.status === null ||
       results.mikrotikTopupDate === undefined ||
@@ -52,6 +54,7 @@ router
     try {
       const data = await updateTopup(results);
       await sendSMS(data, smsContent.topup);
+      res.status(httpStatus.ACCEPTED).json({ message: "Topup updated" });
     } catch (_error) {
       res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
     }

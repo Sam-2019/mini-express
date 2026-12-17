@@ -26,14 +26,14 @@ router
           .json({ message: "No unprovisionedMember found", data: null });
       }
 
-      const getSale = findCustomerSale(unprovisionedMember);
+      const getSale = await findCustomerSale(unprovisionedMember);
       if (!getSale) {
         return res
           .status(httpStatus.NOT_FOUND)
           .json({ message: "No sale found", data: null });
       }
 
-      const saleType = { registrationType: getSale.registrationType };
+      const saleType = { registrationType: getSale?.registrationType };
       const merged = { ...unprovisionedMember, ...saleType };
 
       res.status(httpStatus.OK).json({ data: merged });
@@ -47,6 +47,8 @@ router
     if (
       results === undefined ||
       results === null ||
+      results.id === undefined ||
+      results.id === null ||
       results.profileCreated === undefined ||
       results.profileCreated === null ||
       results.mktID === undefined ||
@@ -66,7 +68,7 @@ router
           `${smsContent.guest} Username: ${data?.credentials?.userName} | Password: ${data?.credentials?.password}.`,
         );
       }
-      res.status(httpStatus.CREATED).json({ message: "Membership updated" });
+      res.status(httpStatus.ACCEPTED).json({ message: "Membership updated" });
     } catch (_error) {
       res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
     }

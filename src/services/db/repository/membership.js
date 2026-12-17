@@ -1,5 +1,5 @@
 import Membership from "../modelsXschema/membership.js";
-import { excludeItems } from "../../../config/constants.js";
+import { excludeItems, registration } from "../../../config/constants.js";
 
 const getMemberships = async () => {
   return await Membership.find({}, excludeItems).lean();
@@ -38,7 +38,7 @@ const getDisabledMember = async () => {
 };
 
 const getUnprovisionMember = async () => {
-  return await Membership.findOne({ profileCreated: "false" });
+  return await Membership.findOne({ profileCreated: "false", registrationType: registration }).lean();
 };
 
 export {

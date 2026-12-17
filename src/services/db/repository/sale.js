@@ -32,7 +32,7 @@ const findCustomerSale = async (data) => {
     excludeItems,
   ).sort({
     createdAt: -1,
-  });
+  }).lean();
 };
 
 const findNewCustomerSale = async (data) => {

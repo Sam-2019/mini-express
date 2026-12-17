@@ -4,3 +4,4 @@ node_modules
 trash
 *.env
 src/services/db/data/
+mini_express/
