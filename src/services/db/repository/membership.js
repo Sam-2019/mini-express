@@ -1,5 +1,5 @@
-import { excludeItems } from "../../../config/constants.js";
 import Membership from "../modelsXschema/membership.js";
+import { excludeItems } from "../../../config/constants.js";
 
 const getMemberships = async () => {
   return await Membership.find({}, excludeItems).lean();
@@ -20,7 +20,13 @@ const addMembership = async (data) => {
 };
 
 const updateMembership = async (data) => {
-  return await Membership.create(data);
+  const id = data.id;
+  const update = {
+    mktID: data.mktID,
+    profileCreated: data.profileCreated,
+    registrationType: data.registrationType
+  }
+  return await Membership.findByIdAndUpdate(id, update)
 };
 
 const getActiveMember = async () => {

@@ -10,7 +10,14 @@ const addTopup = async (data) => {
 };
 
 const updateTopup = async (data) => {
-  return await Topup.create(data);
+  const id = data.id;
+  const update = {
+    status: data.status,
+    mikrotikTopupDate: data.mikrotikTopupDate,
+    uptimeLimitBeforeTopup: data.uptimeLimitBeforeTopup,
+    uptimeLimitAfterTopup: data.uptimeLimitAfterTopup
+  }
+  return await Topup.findByIdAndUpdate(id, update)
 };
 
 const getActiveTopup = async () => {
