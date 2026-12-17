@@ -8,12 +8,12 @@ import router from "./src/routes/index.js";
 import { connectDB } from "./src/services/db/index.js";
 import { ping } from "./src/services/pinger.js";
 
-const port = config.server.port || 5000;
+const port = config.server.port || 4000;
 const app = express();
 app.use(
   cors({
     origin: "*",
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PUT"],
   }),
 );
 await connectDB();
