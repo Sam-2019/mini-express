@@ -26,7 +26,7 @@ const updateMembership = async (data) => {
     profileCreated: data.profileCreated,
     registrationType: data.registrationType
   }
-  return await Membership.findByIdAndUpdate(id, update)
+  return await Membership.findByIdAndUpdate(id, update, { new: true }).lean();
 };
 
 const getActiveMember = async () => {
@@ -38,7 +38,7 @@ const getDisabledMember = async () => {
 };
 
 const getUnprovisionMember = async () => {
-  return await Membership.findOne({ profileCreated: "false", registrationType: registration }).lean();
+  return await Membership.findOne({ profileCreated: false, registrationType: registration }).lean();
 };
 
 export {

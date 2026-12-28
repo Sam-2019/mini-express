@@ -17,7 +17,7 @@ const updateTopup = async (data) => {
     uptimeLimitBeforeTopup: data.uptimeLimitBeforeTopup,
     uptimeLimitAfterTopup: data.uptimeLimitAfterTopup
   }
-  return await Topup.findByIdAndUpdate(id, update)
+  return await Topup.findByIdAndUpdate(id, update, { new: true }).lean();
 };
 
 const getActiveTopup = async () => {

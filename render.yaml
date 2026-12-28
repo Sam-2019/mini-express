@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mini-express
+    runtime: node
+    plan: free
+    buildCommand: bun install --frozen-lockfile
+    startCommand: bun run start
+    healthCheckPath: /healthz
+    envVars:
+      - key: BUN_VERSION
+        value: 1.5.0
+      - key: SERVER_URL
+        fromService:
+          type: web
+          name: mini-express
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: AUTHORIZATION
+        generateValue: true
+      - key: DB_URL
+        sync: false
+      - key: DB_NAME
+        sync: false

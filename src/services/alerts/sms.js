@@ -18,7 +18,7 @@ export const sendSMS = async (data, content) => {
   const mobile = data.phoneNumber;
   const phoneNumber = parsePhoneNumber(mobile, "GH");
 
-  if (!phoneNumber.isValid()) return;
+  if (!phoneNumber?.isValid()) return;
 
   const url = new URL(uri);
 

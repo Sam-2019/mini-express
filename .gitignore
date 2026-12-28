@@ -1,7 +1,9 @@
 node_modules
+coverage/
 .env
 .vercel
 trash
 *.env
 src/services/db/data/
 mini_express/
+.env.test

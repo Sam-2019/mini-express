@@ -12,52 +12,65 @@ import {
   getActiveTopup,
 } from "../services/db/repository/topup.js";
 
-const router = express.Router();
-router
-  .route("/topup")
-  .get(authMiddleware, async (_req, res) => {
-    try {
-      const activeTopup = await getActiveTopup();
-      if (!activeTopup) {
+export const isValidTopupUpdate = (results) =>
+  results !== null &&
+  typeof results === "object" &&
+  results.id != null &&
+  results.status != null &&
+  results.mikrotikTopupDate != null &&
+  results.uptimeLimitBeforeTopup != null &&
+  results.uptimeLimitAfterTopup != null;
+
+const createTopupRouter = ({
+  sendSMS: sendSms = sendSMS,
+  updateTopup: update = updateTopup,
+  getActiveTopup: getActive = getActiveTopup,
+} = {}) => {
+  const router = express.Router();
+
+  router
+    .route("/topup")
+    .get(authMiddleware, async (_req, res) => {
+      try {
+        const activeTopup = await getActive();
+        if (!activeTopup) {
+          return res
+            .status(httpStatus.NOT_FOUND)
+            .json({ message: "No active topup found", data: null });
+        }
+
+        res
+          .status(httpStatus.OK)
+          .json({ message: "Active topup found", data: activeTopup });
+      } catch (_error) {
+        res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
+      }
+    })
+    .put(authMiddleware, async (req, res) => {
+      const results = req.body;
+
+      if (!isValidTopupUpdate(results)) {
         return res
-          .status(httpStatus.NOT_FOUND)
-          .json({ message: "No active topup found", data: null });
+          .status(httpStatus.BAD_REQUEST)
+          .json({ message: emptyRequest });
       }
 
-      res
-        .status(httpStatus.OK)
-        .json({ message: "Active topup found", data: activeTopup });
-    } catch (_error) {
-      res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
-    }
-  })
-  .put(authMiddleware, async (req, res) => {
-    const results = req.body;
+      try {
+        const data = await update(results);
+        if (!data) {
+          return res
+            .status(httpStatus.NOT_FOUND)
+            .json({ message: "Topup not found" });
+        }
+        await sendSms(data, smsContent.topup);
+        res.status(httpStatus.ACCEPTED).json({ message: "Topup updated" });
+      } catch (_error) {
+        res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
+      }
+    });
 
-    if (
-      results === undefined ||
-      results === null ||
-      results.id === undefined ||
-      results.id === null ||
-      results.status === undefined ||
-      results.status === null ||
-      results.mikrotikTopupDate === undefined ||
-      results.mikrotikTopupDate === null ||
-      results.uptimeLimitBeforeTopup === undefined ||
-      results.uptimeLimitBeforeTopup === null ||
-      results.uptimeLimitAfterTopup === undefined ||
-      results.uptimeLimitAfterTopup === null
-    ) {
-      return res.status(httpStatus.BAD_REQUEST).json({ message: emptyRequest });
-    }
+  return router;
+};
 
-    try {
-      const data = await updateTopup(results);
-      await sendSMS(data, smsContent.topup);
-      res.status(httpStatus.ACCEPTED).json({ message: "Topup updated" });
-    } catch (_error) {
-      res.status(httpStatus.INTERNAL_SERVER_ERROR).send(internalServerError);
-    }
-  });
-
-export { router as topupRouter };
+const topupRouter = createTopupRouter();
+export { createTopupRouter, topupRouter };

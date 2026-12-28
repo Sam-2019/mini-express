@@ -2,13 +2,13 @@
   "name": "mini-express",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "bun api/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon --env-file=env/.dev.env index.js",
-    "biome": "bunx --bun biome format --write ./api ./public ./src"
+    "start": "bun index.js",
+    "test": "bun test && bun test/coverage-check.js",
+    "dev": "bun --watch index.js",
+    "biome": "bunx --bun biome format --write ./index.js ./public ./src"
   },
   "keywords": [],
   "author": "",
@@ -18,15 +18,15 @@
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "express-request-id": "^3.0.0",
-    "libphonenumber-js": "^1.13.15",
-    "mongoose": "^8.24.7",
+    "libphonenumber-js": "^1.13.19",
+    "mongoose": "^8.24.15",
     "path": "^0.12.7",
     "request-received": "^0.0.3",
     "response-time": "^2.3.4",
     "uuid": "^11.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@types/express": "^5.0.6",
     "nodemon": "^3.1.14"
   },
